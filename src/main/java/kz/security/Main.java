@@ -29,8 +29,10 @@ public class Main {
                 System.out.println("Қойма сәтті ашылды! Жазбалар саны: " + loaded.size());
             } else {
                 System.out.print("Жаңа қойма құру үшін Master-пароль ойлап табыңыз: ");
-                masterPassword = scanner.nextLine().toCharArray();
+                String rawMaster = scanner.nextLine();
+                masterPassword = rawMaster.toCharArray();
                 manager = new VaultManager();
+                System.out.println("Master-пароль сенімділігі: " + manager.checkPasswordStrength(rawMaster));
                 storage.save(VAULT_PATH, masterPassword, manager.getAllEntries());
                 System.out.println("Жаңа шифрланған қойма (vault.dat) құрылды!");
             }
@@ -61,6 +63,7 @@ public class Main {
                             password = manager.generateStrongPassword(16);
                             System.out.println("Жасалған пароль: " + password);
                         }
+                        System.out.println("Пароль сенімділігі: " + manager.checkPasswordStrength(password));
                         manager.addEntry(service, username, password);
                         storage.save(VAULT_PATH, masterPassword, manager.getAllEntries());
                         System.out.println("Жазба шифрланып сақталды!");
@@ -95,6 +98,7 @@ public class Main {
                         System.out.print("Жаңа пароль: ");
                         String newPass = scanner.nextLine();
                         if (manager.updatePassword(service, newPass)) {
+                            System.out.println("Жаңа пароль сенімділігі: " + manager.checkPasswordStrength(newPass));
                             storage.save(VAULT_PATH, masterPassword, manager.getAllEntries());
                             System.out.println("Пароль жаңартылды!");
                         } else {
@@ -114,12 +118,24 @@ public class Main {
                     case "6" -> {
                         System.out.println("Кездейсоқ күшті пароль: " + manager.generateStrongPassword(16));
                     }
+                    case "7" -> {
+                        System.out.print("Жаңа Master-парольді енгізіңіз: ");
+                        String rawNewMaster = scanner.nextLine();
+                        if (rawNewMaster.length() < 6) {
+                            System.out.println("Қате: Master-пароль тым қысқа (кемінде 6 символ)!");
+                        } else {
+                            System.out.println("Жаңа Master-пароль сенімділігі: " + manager.checkPasswordStrength(rawNewMaster));
+                            masterPassword = rawNewMaster.toCharArray();
+                            storage.save(VAULT_PATH, masterPassword, manager.getAllEntries());
+                            System.out.println("Master-пароль сәтті ауыстырылды және қойма қайта шифрланды!");
+                        }
+                    }
                     case "0" -> {
                         storage.save(VAULT_PATH, masterPassword, manager.getAllEntries());
                         System.out.println("Деректер сақталды. Бағдарлама аяқталды.");
                         running = false;
                     }
-                    default -> System.out.println("Қате таңдау! 0-6 аралығында сан енгізіңіз.");
+                    default -> System.out.println("Қате таңдау! 0-7 аралығында сан енгізіңіз.");
                 }
             } catch (Exception e) {
                 System.out.println("Операция қатесі: " + e.getMessage());
@@ -135,6 +151,7 @@ public class Main {
         System.out.println("4. Парольді жаңарту");
         System.out.println("5. Жазбаны өшіру");
         System.out.println("6. Кездейсоқ күшті пароль генерациялау");
+        System.out.println("7. Master-парольді ауыстыру");
         System.out.println("0. Сақтап шығу");
     }
 }
