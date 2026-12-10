@@ -57,5 +57,22 @@ public class VaultManager {
         }
         return sb.toString();
     }
-}
 
+    public String checkPasswordStrength(String password) {
+        if (password == null || password.length() < 8) {
+            return "ӘЛСІЗ (кемінде 8 символ болуы керек)";
+        }
+        boolean hasUpper = password.chars().anyMatch(Character::isUpperCase);
+        boolean hasLower = password.chars().anyMatch(Character::isLowerCase);
+        boolean hasDigit = password.chars().anyMatch(Character::isDigit);
+        boolean hasSpecial = password.chars().anyMatch(ch -> !Character.isLetterOrDigit(ch));
+
+        int score = (hasUpper ? 1 : 0) + (hasLower ? 1 : 0) + (hasDigit ? 1 : 0) + (hasSpecial ? 1 : 0);
+        if (password.length() >= 12 && score == 4) {
+            return "ӨТЕ КҮШТІ";
+        } else if (score >= 3) {
+            return "ОРТАША";
+        }
+        return "ӘЛСІЗ";
+    }
+}
