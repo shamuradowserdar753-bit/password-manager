@@ -154,4 +154,27 @@ class PasswordManagerTest {
         assertEquals(16, generated.length());
         assertThrows(IllegalArgumentException.class, () -> manager.generateStrongPassword(5));
     }
+
+    @Test
+    void testCheckPasswordStrength() {
+        assertTrue(manager.checkPasswordStrength("12345").startsWith("ӘЛСІЗ"));
+        assertEquals("ОРТАША", manager.checkPasswordStrength("Password123"));
+        assertEquals("ӨТЕ КҮШТІ", manager.checkPasswordStrength("Str0ng!Pass#2026"));
+    }
+
+    @Test
+    void testMasterPasswordChangeReEncryption(@TempDir Path tempDir) throws Exception {
+        Path vaultFile = tempDir.resolve("rotate_vault.dat");
+        char[] oldMaster = "OldMaster123!".toCharArray();
+        char[] newMaster = "NewMaster456!".toCharArray();
+
+        manager.addEntry("GitHub", "sardarbek", "secret_token");
+        storage.save(vaultFile, oldMaster, manager.getAllEntries());
+
+        List<PasswordEntry> loaded = storage.load(vaultFile, oldMaster);
+        storage.save(vaultFile, newMaster, loaded);
+
+        assertThrows(AEADBadTagException.class, () -> storage.load(vaultFile, oldMaster));
+        assertEquals("secret_token", storage.load(vaultFile, newMaster).get(0).getPassword());
+    }
 }
